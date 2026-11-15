@@ -501,6 +501,31 @@ body.locked #app, body.locked .tabbar, body.locked #layer{visibility:hidden}
 .note.carry .btn{flex:none}
 .lock-pill{margin-left:auto;flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
 .lock-pill svg{width:13px!important;height:13px!important}
+.view-head.soft h2{font-family:"Source Serif 4",Georgia,serif;font-weight:500;font-size:34px;letter-spacing:-.01em}
+.view-head.soft .tab-sub{font-size:16px;line-height:1.5}
+#facingHost{gap:12px}
+.face-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--tc);background:rgba(127,127,127,.12);background:color-mix(in srgb,var(--tc) 13%,transparent)}
+.face-ic svg{width:21px;height:21px}
+.tdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tc);margin-right:7px;vertical-align:1px;flex:none}
+:root[data-theme="dark"] .face-ic{color:var(--tc-d);background:color-mix(in srgb,var(--tc-d) 18%,transparent)}
+:root[data-theme="dark"] .tdot{background:var(--tc-d)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .face-ic{color:var(--tc-d);background:color-mix(in srgb,var(--tc-d) 18%,transparent)}:root:not([data-theme="light"]) .tdot{background:var(--tc-d)}}
+.face-hero{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:20px;padding:16px;background:var(--tile-rem);color:var(--tile-rem-ink);text-align:left;font:inherit}
+.face-hero .face-ic{background:rgba(255,255,255,.65)!important;color:var(--tile-rem-ink)!important;width:44px;height:44px}
+.face-hero .face-label{font-weight:800;font-size:17px}
+.face-hero .face-count{color:inherit;opacity:.8}
+.face-hero .chev{color:inherit;opacity:.7}
+.face-group-title{margin:10px 0 -2px 4px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.face-group{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
+.face-row{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:12px 14px;text-align:left;font:inherit;color:var(--fg);min-height:62px}
+.face-row+.face-row{border-top:1px solid var(--line)}
+.face-row:active{background:var(--bg)}
+.face-txt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.face-label{font-weight:700;font-size:16px;line-height:1.25}
+.face-count{font-size:13.5px;color:var(--muted)}
+.chev{width:18px;height:18px;color:var(--muted);flex:none}
+.face-group.quiet .face-label{font-weight:600}
+.face-group.quiet .face-row .face-ic{opacity:.75}
 .how-list{display:flex;flex-direction:column;gap:16px}
 .how-row{display:flex;gap:14px;align-items:flex-start}
 .how-row b{display:block;font-size:16px;margin-bottom:2px}
@@ -647,7 +672,7 @@ body.has-mic-hint .app{padding-bottom:210px}
   </section>
 
   <section class="view" id="view-remember" hidden>
-    <div class="view-head"><h2>I need to remember</h2><p class="tab-sub">What are you facing right now? We'll show you every time He came through for it before.</p></div>
+    <div class="view-head soft"><h2>I need to remember</h2><p class="tab-sub">Take a breath. What are you facing right now? We'll show you the times He came through before.</p></div>
     <div id="facingHost"></div>
   </section>
 </div>
@@ -678,7 +703,7 @@ const ICON_TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const ICON_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
 /* ---------- tags ---------- */
-const TAGS=[["provision","Provision and finances"],["healing","Health and healing"],["peace","Peace and strength"],["work","Work, career and business"],["family","Family"],["marriage","Marriage and relationships"],["children","Children and pregnancy"],["studies","Studies and exams"],["travel","Travel and visas"],["protection","Protection"],["home","Home and housing"],["faith","Faith and salvation"]];
+const TAGS=[["provision","Provision and finances"],["healing","Health and healing"],["peace","Peace and strength"],["work","Work, career and business"],["family","Family"],["marriage","Marriage and relationships"],["children","Children and pregnancy"],["studies","Studies and exams"],["travel","Travel and visas"],["protection","Protection"],["restoration","Restoration"],["home","Home and housing"],["faith","Faith and salvation"]];
 const TAGNAME=Object.fromEntries(TAGS);
 const TAG_HINTS={
   provision:["rent","money","fee","salar","pay","paid","debt","loan","bill","provi","financ","cash","fund","afford","naira","dollar","school fees"],
@@ -691,26 +716,32 @@ const TAG_HINTS={
   studies:["exam","school","universit","admission","result","degree","stud","graduat","scholarship","waec","jamb","thesis","course","lecture"],
   travel:["visa","travel","flight","passport","embass","abroad","journey","trip","immigra","relocat","airport","road"],
   protection:["accident","robb","safe","attack","danger","protect","kidnap","fire\\b","crash","thie","stolen","escap"],
+  restoration:["restor","reconcil","rebuil","renew","second chance","start(?:ed)? again","made new","came back","returned to me"],
   home:["house","apartment","flat\\b","landlord","rent","keys","moved","moving","land\\b","tenan"],
   faith:["salvation","jesus","christ","church","pray","faith","baptis","baptiz","deliveran","holy spirit","bible","revival","born again","worship","backslid"]
 };
 const TAG_RX=Object.fromEntries(Object.entries(TAG_HINTS).map(([k,a])=>[k,new RegExp("\\b(?:"+a.join("|")+")","i")]));
 function suggestTags(text){return TAGS.map(([k])=>k).filter(k=>TAG_RX[k].test(text||""));}
-const TAGVERB={provision:"He provided",healing:"He healed",peace:"He gave you peace and strength",work:"He opened doors at work",family:"He kept your family",marriage:"He blessed your relationships",children:"He was faithful with your children",studies:"He helped you in your studies",travel:"He made a way to travel",protection:"He protected you",home:"He gave you a home",faith:"He drew you closer to Him"};
+const TAGVERB={provision:"He provided",healing:"He healed",peace:"He gave you peace and strength",work:"He opened doors at work",family:"He kept your family",marriage:"He blessed your relationships",children:"He was faithful with your children",studies:"He helped you in your studies",travel:"He made a way to travel",protection:"He protected you",restoration:"He restored what was lost",home:"He gave you a home",faith:"He drew you closer to Him"};
+const FACE_ICON={"wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>", "heart": "<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>", "cloud": "<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>", "briefcase": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect x=\"2\" y=\"6\" width=\"20\" height=\"14\" rx=\"2\"/>", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "book": "<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>", "plane": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.3c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>", "sprout": "<path d=\"M7 20h10\"/><path d=\"M10 20c5.5-2.5.8-6.4 3-10\"/><path d=\"M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z\"/><path d=\"M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z\"/>", "key": "<path d=\"m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4\"/><path d=\"m21 2-9.6 9.6\"/><circle cx=\"7.5\" cy=\"15.5\" r=\"5.5\"/>", "flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>", "star": "<path d=\"M12 3.6l2.55 5.2 5.75.84-4.15 4.05.98 5.7L12 16.7l-5.13 2.69.98-5.7L3.7 9.64l5.75-.84z\"/>", "sunrise": "<path d=\"M12 2v8\"/><path d=\"m4.93 10.93 1.41 1.41\"/><path d=\"M2 18h2\"/><path d=\"M20 18h2\"/><path d=\"m19.07 10.93-1.41 1.41\"/><path d=\"M22 22H2\"/><path d=\"m8 6 4-4 4 4\"/><path d=\"M16 18a4 4 0 0 0-8 0\"/>", "rainbow": "<path d=\"M22 17a10 10 0 0 0-20 0\"/><path d=\"M6 17a6 6 0 0 1 12 0\"/><path d=\"M10 17a2 2 0 0 1 4 0\"/>"};
+/* one colour per topic, the same wherever that topic appears: [light theme, dark theme] */
+const TAGCOLOR={provision:["#B7801A","#F2C14E"],healing:["#C8423A","#FF8A80"],peace:["#4A79B5","#8DB8EE"],work:["#5E6B7A","#AFC0D2"],family:["#2E7D5B","#7FD3A8"],marriage:["#8A55B0","#CDA2EC"],children:["#C95A86","#F4A3C4"],studies:["#4F5BD5","#A9B0FF"],travel:["#13878F","#6FD6DC"],protection:["#34507A","#9DB6E0"],restoration:["#4C9A2A","#A6DD7E"],home:["#A0522D","#E8A27A"],faith:["#DB5A1E","#FF9E66"],all:["#9A3A26","#F2A08E"]};
+const tagVars=t=>{const c=TAGCOLOR[t]||TAGCOLOR.all;return "--tc:"+c[0]+";--tc-d:"+c[1];};
+const tagDot=t=>el("span",{class:"tdot",style:tagVars(t),"aria-hidden":"true"});
 const FACING=[
-  {label:"Money is tight",tags:["provision"],line:"He provided before. He will provide again."},
-  {label:"Health worries",tags:["healing"],line:"He healed before. He can do it again."},
-  {label:"Anxious, grieving or low",tags:["peace"],line:"He carried you before. He will carry you again."},
-  {label:"Work, business or a job",tags:["work"],line:"He opened doors before. He will open more."},
-  {label:"Family or marriage",tags:["family","marriage"],line:"He kept your home before. He will keep it again."},
-  {label:"Single and waiting",tags:["marriage"],line:"He has been faithful to you before. He will be again."},
-  {label:"Waiting on children",tags:["children"],line:"He has been faithful to you before. He will be again."},
-  {label:"Exams or studies",tags:["studies"],line:"He helped you before. He will help you again."},
-  {label:"Travel or visas",tags:["travel"],line:"He made a way before. He will make a way again."},
-  {label:"Fear or danger",tags:["protection"],line:"He protected you before. He is still your shield."},
-  {label:"Housing",tags:["home"],line:"He gave you a home before. He will do it again."},
-  {label:"My faith feels weak",tags:["faith"],line:"He held on to you before. He will not let you go."},
-  {label:"Just remind me of His faithfulness",tags:null,line:"He did it before. He will do it again."}
+  {label:"Money is tight",icon:"wallet",tags:["provision"],line:"He provided before. He will provide again."},
+  {label:"Health worries",icon:"heart",tags:["healing"],line:"He healed before. He can do it again."},
+  {label:"Anxious, grieving or low",icon:"cloud",tags:["peace"],line:"He carried you before. He will carry you again."},
+  {label:"Work or business",icon:"briefcase",tags:["work"],line:"He opened doors before. He will open more."},
+  {label:"Family or marriage",icon:"home",tags:["family","marriage"],line:"He kept your home before. He will keep it again."},
+  {label:"Single and waiting",icon:"sunrise",tags:["marriage"],line:"He has been faithful to you before. He will be again."},
+  {label:"Waiting on children",icon:"sprout",tags:["children"],line:"He has been faithful to you before. He will be again."},
+  {label:"Exams or studies",icon:"book",tags:["studies"],line:"He helped you before. He will help you again."},
+  {label:"Travel or visas",icon:"plane",tags:["travel"],line:"He made a way before. He will make a way again."},
+  {label:"Needing restoration",icon:"rainbow",tags:["restoration"],line:"He restored what was lost before. He can do it again."},
+  {label:"Housing or rent",icon:"key",tags:["home"],line:"He gave you a home before. He will do it again."},
+  {label:"Faith feels weak",icon:"flame",tags:["faith"],line:"He held on to you before. He will not let you go."},
+  {label:"Just remind me of His faithfulness",icon:"star",tags:null,line:"He did it before. He will do it again."}
 ];
 
 /* ---------- storage ---------- */
@@ -839,15 +870,32 @@ function setView(v,noRender){
   try{window.scrollTo(0,0);}catch(e){}
   if(!noRender) render();
 }
+function faceIcon(f){const t=f.tags?f.tags[0]:"all";return el("span",{class:"face-ic",style:tagVars(t),html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(FACE_ICON[f.icon]||"")+'</svg>'});}
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+function faceRow(f,n,onclick){
+  return el("button",{class:"face-row",onclick},faceIcon(f),
+    el("span",{class:"face-txt"},el("span",{class:"face-label",text:f.label}),n===null?null:el("span",{class:"face-count",text:n?(n+(n===1?" stone":" stones")):"No stones yet"})),
+    el("span",{html:CHEV}));
+}
 function renderFacing(list){
   const host=$("#facingHost"); host.innerHTML="";
   const stones=list.filter(e=>e.type==="stone");
-  if(!stones.length){host.append(el("div",{class:"empty"},el("p",{style:"margin:0 0 12px",text:"On a hard day, come here and pick what you're facing. We'll show you the times God already came through. It fills up as you add stones."}),el("button",{class:"btn primary small",text:"Add a big testimony",onclick:()=>openRecord({type:"stone"})})),el("p",{class:"facing-hint",text:"Has God already come through for you in one of these? Tap it to add that testimony."}),el("div",{class:"facing preview"},...FACING.filter(f=>f.tags).map(f=>el("button",{class:"face",text:f.label,onclick:()=>openRecord({type:"stone",tags:f.tags})}))));return;}
-  host.append(el("div",{class:"facing"},...FACING.map(f=>el("button",{class:"face"+(f.tags?"":" all"),text:f.label,onclick:()=>openRemember(f)}))));
-  const tagged=stones.filter(e=>(e.tags||[]).length).length;
+  const topics=FACING.filter(f=>f.tags);
+  if(!stones.length){
+    host.append(el("div",{class:"empty"},el("p",{style:"margin:0 0 12px",text:"On a hard day, come here and pick what you're facing. We'll show you the times God already came through. It fills up as you add stones."}),el("button",{class:"btn primary small",text:"Add a big testimony",onclick:()=>openRecord({type:"stone"})})),
+      el("p",{class:"facing-hint",text:"Has God already come through for you in one of these? Tap it to add that testimony."}),
+      el("div",{class:"face-group quiet"},...topics.map(f=>faceRow(f,null,()=>openRecord({type:"stone",tags:f.tags})))));
+    return;
+  }
+  const all=FACING.find(f=>!f.tags);
+  host.append(el("button",{class:"face-hero",onclick:()=>openRemember(all)},faceIcon(all),
+    el("span",{class:"face-txt"},el("span",{class:"face-label",text:all.label}),el("span",{class:"face-count",text:"All "+stones.length+(stones.length===1?" stone":" stones")})),el("span",{html:CHEV})));
+  const count=f=>stones.filter(e=>(e.tags||[]).some(t=>f.tags.includes(t))).length;
+  const withS=topics.map(f=>[f,count(f)]).filter(x=>x[1]>0), without=topics.map(f=>[f,count(f)]).filter(x=>x[1]===0);
+  if(withS.length) host.append(el("p",{class:"face-group-title",text:"Where He has come through"}),el("div",{class:"face-group"},...withS.map(([f,n])=>faceRow(f,n,()=>openRemember(f)))));
+  if(without.length) host.append(el("p",{class:"face-group-title",text:withS.length?"No stones here yet":"Your topics"}),el("div",{class:"face-group quiet"},...without.map(([f,n])=>faceRow(f,0,()=>openRemember(f)))));
   const un=untaggedStones().length;
   if(un) host.append(el("button",{class:"tidy-prompt",onclick:openTagTidy},el("span",null,el("b",{text:un+(un===1?" of your stones isn't tagged yet":" of your stones aren't tagged yet")}),el("span",{text:"Tag them so they show up for the right need. It takes a few seconds."})),el("span",{class:"tp-go",text:"Tag now"})));
-  host.append(el("p",{class:"muted",style:"font-size:14px;margin:0",text:stones.length+(stones.length===1?" stone":" stones")+" ready to remind you. Each option shows only stones tagged for that need."}));
 }
 const NAMES=[["God's workmanship","Eph 2:10"],["beloved of God","Rom 1:7"],["living stone","1 Pet 2:5"],["child of God","John 1:12"],["fearfully and wonderfully made","Ps 139:14"],["more than a conqueror","Rom 8:37"],["apple of His eye","Zech 2:8"],["friend of Jesus","John 15:15"],["light of the world","Matt 5:14"],["royal priest","1 Pet 2:9"],["holy and dearly loved","Col 3:12"],["heir of God","Rom 8:17"],["new creation","2 Cor 5:17"],["redeemed one","Isa 43:1"],["the head, not the tail","Deut 28:13"],["precious and honoured one","Isa 43:4"],["salt of the earth","Matt 5:13"],["God's delight","Zeph 3:17"],["free indeed","John 8:36"],["joint heir with Christ","Rom 8:17"],["engraved on His palms","Isa 49:16"],["forgiven","Eph 1:7"],["temple of the Holy Spirit","1 Cor 6:19"],["forever loved one","Jer 31:3"],["ambassador for Christ","2 Cor 5:20"],["God's treasured possession","Deut 7:6"],["overcomer","1 John 5:4"],["citizen of heaven","Phil 3:20"],["accepted in the Beloved","Eph 1:6"],["sheep of His pasture","Ps 100:3"],["blessed","Eph 1:3"],["branch of the true vine","John 15:5"],["righteousness of God","2 Cor 5:21"],["crown of glory","Isa 62:3"],["sealed by the Spirit","Eph 1:13"],["complete in Christ","Col 2:10"],["healed one","1 Pet 2:24"],["never forsaken","Heb 13:5"],["city on a hill","Matt 5:14"],["kept by His power","1 Pet 1:5"],["favoured one","Ps 5:12"],["Saint","Eph 1:1"],["God's special possession","1 Pet 2:9"]];
 /* one name per calendar day on this phone: the same all day, whatever time or how often the app is opened */
@@ -923,12 +971,12 @@ function renderBanners(list){
   }
   if(usingExamples()){
     let dis=false; try{dis=localStorage.getItem("everfaithful.exnote")==="1";}catch(e){}
-    if(!dis) b.append(el("div",{class:"ex-note"},el("span",null,el("b",{text:"These are examples, not someone else's entries. "}),"They disappear when you save your first entry."),el("button",{class:"linkbtn",text:"Got it",onclick:e=>{try{localStorage.setItem("everfaithful.exnote","1");}catch(_){}e.target.closest(".ex-note").remove();renderCheckin();}})));
+    if(!dis) b.append(el("div",{class:"ex-note"},el("span",null,el("b",{text:"These are examples, not someone else's entries. "}),"Install the app to start your own."),el("button",{class:"linkbtn",text:"Got it",onclick:e=>{try{localStorage.setItem("everfaithful.exnote","1");}catch(_){}e.target.closest(".ex-note").remove();renderCheckin();}})));
   }
   const ic=installCard();
   if(ic){ b.append(ic); return; }
   const rr=ensureReminder(); let pdis=false; try{pdis=localStorage.getItem("everfaithful.pushinvite")==="1";}catch(e){}
-  if(!usingExamples()&&rr.asked&&!rr.push&&!pdis&&pushReady()&&!pushNeedsInstall()){
+  if(APP_MODE&&!usingExamples()&&rr.asked&&!rr.push&&!pdis&&pushReady()&&!pushNeedsInstall()){
     const hide=()=>{try{localStorage.setItem("everfaithful.pushinvite","1");}catch(e){}};
     b.append(el("div",{class:"banner"},el("div",{class:"b-body"},
       el("strong",{text:"New: reminders as notifications"}),
@@ -946,7 +994,7 @@ function renderCairn(list){
   const all=list.filter(e=>e.type==="stone").sort((a,b)=>a.date.localeCompare(b.date)||(a.created||0)-(b.created||0));
   const ym=iso(today).slice(0,7);
   const MANNA_CAP=12, mannaAll=list.filter(e=>e.type==="manna"&&e.date.slice(0,7)===ym).length, mannaN=Math.min(MANNA_CAP,mannaAll);
-  host.append(el("div",{class:"pile-head"},el("div",null,el("h3",{text:usingExamples()?"Example stones":"Your stones of remembrance"}),el("p",{class:"pile-sub",text:usingExamples()?"This is how your pile will grow. Yours replace these when you save your first entry.":all.length?"Oldest at the bottom. Tap a stone, then swipe through them all.":"Every big thing God does becomes a stone here."}))));
+  host.append(el("div",{class:"pile-head"},el("div",null,el("h3",{text:usingExamples()?"Example stones":"Your stones of remembrance"}),el("p",{class:"pile-sub",text:usingExamples()?"This is how your pile will grow. Install the app to start your own.":all.length?"Oldest at the bottom. Tap a stone, then swipe through them all.":"Every big thing God does becomes a stone here."}))));
   if(!all.length&&!dreamShown){
     /* a glimpse of a full pile for 5 seconds, once each time the app opens, until the first stone */
     dreamShown=true;
@@ -1124,7 +1172,7 @@ function slideFor(e){
     isStone?el("div",{class:"big-stone s"+stoneVariant(e.id)},el("span",{class:"s-date",text:niceDate(e.date)}),el("h2",{text:e.title||"Testimony"}))
            :el("div",{class:"v-manna"},el("span",{class:"drop","aria-hidden":"true"}),el("span",{class:"eyebrow",text:niceDate(e.date)})),
     e.scripture?el("span",{class:"scripture",text:"✦ "+e.scripture}):null,
-    tags.length?el("div",{class:"taglist"},...tags.map(t=>el("span",{class:"tagchip",text:TAGNAME[t]}))):null,
+    tags.length?el("div",{class:"taglist"},...tags.map(t=>el("span",{class:"tagchip"},tagDot(t),TAGNAME[t]))):null,
     story,
     e.example?el("p",{class:"muted",style:"font-size:14px;margin:0",text:"This is an example entry."}):null);
 }
@@ -1232,7 +1280,7 @@ function openTagTidy(){
   const upd=()=>{const n=untaggedStones().length;left.textContent=n?n+(n===1?" stone":" stones")+" still untagged":"All done";};
   list.forEach(e=>{
     const sg=new Set(suggestTags(e.title+" "+e.text));
-    const chips=el("div",{class:"tags"},...TAGS.map(([k,l])=>{const b=el("button",{type:"button",class:"tagbtn"+(sg.has(k)?" sug":""),"aria-pressed":"false",text:l});
+    const chips=el("div",{class:"tags"},...TAGS.map(([k,l])=>{const b=el("button",{type:"button",class:"tagbtn"+(sg.has(k)?" sug":""),"aria-pressed":"false"},tagDot(k),l);
       b.onclick=()=>{e.tags=e.tags||[];const i=e.tags.indexOf(k);if(i>=0)e.tags.splice(i,1);else e.tags.push(k);b.setAttribute("aria-pressed",String(i<0));b.classList.remove("sug");persist();upd();};return b;}));
     const story=el("p",{class:"muted",style:"margin:0;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"});story.textContent=e.text;
     wrap.append(el("div",{class:"tidy"},el("div",{style:"display:flex;justify-content:space-between;gap:10px;align-items:baseline"},el("b",{text:e.title||"Testimony"}),el("span",{class:"muted",style:"font-size:13px;white-space:nowrap",text:niceDate(e.date)})),story,chips));
@@ -1256,6 +1304,7 @@ function stopDictation(){
 const SETUP_PROMPTS=["Something God did that you'll never forget","A time He provided or opened a door","A time He protected, healed or kept you"];
 function openRecord(opts){
   opts=opts||{};
+  if(!APP_MODE){openInstallGate(opts.entry?"edit":"add");return;}
   const editing=opts.entry||null, setup=opts.setup||0;
   let type=editing?editing.type:(setup?"stone":(opts.type||(view==="stone"?"stone":"manna")));
   let step=1, save=null, back=null;
@@ -1269,7 +1318,7 @@ function openRecord(opts){
   if(editing) scr.value=editing.scripture||"";
   const tagBtns={};
   const sugHint=el("p",{class:"hint sug-hint",hidden:"",text:"\u2726 Suggested from your words. Tap to add."});
-  const tagWrap=el("div",{class:"tags"},...TAGS.map(([k,l])=>{const b=el("button",{type:"button",class:"tagbtn","aria-pressed":String(selTags.has(k)),text:l});tagBtns[k]=b;b.onclick=()=>{selTags.has(k)?selTags.delete(k):selTags.add(k);b.setAttribute("aria-pressed",String(selTags.has(k)));suggest();};return b;}));
+  const tagWrap=el("div",{class:"tags"},...TAGS.map(([k,l])=>{const b=el("button",{type:"button",class:"tagbtn","aria-pressed":String(selTags.has(k))},tagDot(k),l);tagBtns[k]=b;b.onclick=()=>{selTags.has(k)?selTags.delete(k):selTags.add(k);b.setAttribute("aria-pressed",String(selTags.has(k)));suggest();};return b;}));
   function suggest(){const sg=new Set(suggestTags(ta.value+" "+title.value));let any=false;for(const k in tagBtns){const on=sg.has(k)&&!selTags.has(k);tagBtns[k].classList.toggle("sug",on);if(on)any=true;}sugHint.hidden=!any;}
   ta.addEventListener("input",suggest); title.addEventListener("input",suggest);
   const dateLabel=el("label",{class:"f"},setup?"Roughly when?":"When did it happen?",date);
@@ -1567,7 +1616,7 @@ function buildPdf(pages,Wpt,Hpt,title){
 }
 /* Book design: "Heirloom". A5 at 300 dpi, classic serif, gold accents. Cover: classic cream or green and gold. */
 const BOOK_SERIF='"EB Garamond", Georgia, "Times New Roman", serif';
-const TAGME={provision:"provided",healing:"healed",peace:"gave me peace and strength",work:"opened doors at work",family:"kept my family",marriage:"blessed my relationships",children:"was faithful with my children",studies:"helped me in my studies",travel:"made a way for me to travel",protection:"protected me",home:"gave me a home",faith:"drew me closer to Him"};
+const TAGME={provision:"provided",healing:"healed",peace:"gave me peace and strength",work:"opened doors at work",family:"kept my family",marriage:"blessed my relationships",children:"was faithful with my children",studies:"helped me in my studies",travel:"made a way for me to travel",protection:"protected me",restoration:"restored what was lost",home:"gave me a home",faith:"drew me closer to Him"};
 const NUMW=["no","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
 function numWord(n,cap){const w=n<NUMW.length?NUMW[n]:String(n);return cap?w.charAt(0).toUpperCase()+w.slice(1):w;}
 function possessive(n){n=String(n||"").trim();if(!n)return "";return /s$/i.test(n)?n+"’":n+"’s";}
@@ -2069,6 +2118,9 @@ const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matc
 /* installed: opened as the app, or Chrome told us it was installed from this browser */
 const isInstalled=()=>{if(isStandalone())return true;try{return localStorage.getItem("everfaithful.installed")==="1";}catch(e){return false;}};
 const UA=navigator.userAgent||"";
+/* opened inside another app's built-in browser, where installing isn't possible */
+const IN_APP=(()=>{try{if(/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|TikTok|musical_ly|Line\/|LinkedInApp|GSA\//i.test(UA))return true;if(/Android/i.test(UA)&&/; wv\)/.test(UA))return true;const ios=/iphone|ipad|ipod/i.test(UA);if(ios&&!/Safari\//.test(UA)&&!(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches))return true;}catch(e){}return false;})();
+function inAppNote(){return IN_APP?el("div",{class:"note",html:"<b>First, open this page in "+(isIOS?"Safari":"Chrome")+".</b> You're inside another app's browser, which can't install apps. Tap the "+(isIOS?"<b>&#8943;</b> or share button":"<b>&#8942;</b> menu")+" and choose <b>Open in "+(isIOS?"Safari":"Chrome")+"</b> (or Open in browser)."}):null;}
 const isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const isAndroid=/android/i.test(UA);
 const isTouch=(()=>{try{return matchMedia("(pointer: coarse)").matches;}catch(e){return false;}})();
@@ -2132,13 +2184,19 @@ async function doInstall(){
   }
   openInstallHelp();
 }
-/* web version: the book and the year in review are part of the installed app */
+/* web version: a preview. Saving entries, reminders, PIN, the book and the year in review are in the installed app */
 function openInstallGate(kind){
-  const book=kind==="book";
+  const T={add:["Save your first thanks in the app","Your entries are kept in the installed app. It's free, takes a few seconds to add, opens in one tap and works without internet."],
+    reminders:["Get reminders in the app","Gentle reminders come from the installed app. It's free, opens in one tap and works without internet."],
+    edit:["Edit your entries in the app","Your entries are kept in the installed app. It's free, takes a few seconds to add, opens in one tap and works without internet."],
+    pin:["Add a PIN in the app","The PIN lock is part of the installed app. It's free, opens in one tap and works without internet."],
+    book:["Make your book in the app","Turning your testimonies into a book is part of the installed app. It's free, opens in one tap, works without internet and keeps your entries safer."],
+    review:["See your year in the app","Your year in review is part of the installed app. It's free, opens in one tap, works without internet and keeps your entries safer."]}[kind]||["Install Ever Faithful","It's free, opens in one tap and works without internet."];
   openScrim(el("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":"Install Ever Faithful"},
-    el("div",{class:"sheet-head"},el("h2",{text:book?"Make your book in the app":"See your year in the app"}),closeBtn()),
-    el("p",{class:"muted",style:"margin:-6px 0 0",text:(book?"Turning your testimonies into a book":"Your year in review")+" is part of the installed app. It's free, opens in one tap, works without internet and keeps your entries safer."}),
-    el("button",{class:"btn primary block",text:(!isIOS&&deferredInstall)?"Install the app":"Show me how to install",onclick:()=>{closeLayer();doInstall();}}),
+    el("div",{class:"sheet-head"},el("h2",{text:T[0]}),closeBtn()),
+    el("p",{class:"muted",style:"margin:-6px 0 0",text:T[1]}),
+    inAppNote(),
+    IN_APP?null:el("button",{class:"btn primary block",text:(!isIOS&&deferredInstall)?"Install the app":"Show me how to install",onclick:()=>{closeLayer();doInstall();}}),
     el("button",{class:"linkbtn",style:"align-self:center",text:"Not now",onclick:closeLayer})));
 }
 function openInstallHelp(){
@@ -2154,6 +2212,7 @@ function openInstallHelp(){
   openScrim(el("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":"Add to your home screen"},
     el("div",{class:"sheet-head"},el("h2",{text:"Add to your home screen"}),closeBtn()),
     el("p",{class:"muted",style:"margin:-6px 0 0",text:"Opens in one tap, works without internet and keeps your entries safer."}),
+    inAppNote(),
     (isIOS&&realEntries().length)?el("div",{class:"note carry"},el("span",{html:"<b>Have entries here?</b> Back up first, then restore them in the app."}),el("button",{class:"btn primary small",text:"Back up",onclick:()=>doBackup()})):null,
     el("div",{class:"ih-steps"},...steps),
     el("p",{class:"muted",style:"margin:0;font-size:13px",text:isIOS?"Already on your home screen? Open it from there instead.":"Opened the link in WhatsApp? Tap the menu there and choose Open in Chrome first. Install it from the same browser you've been using, so your entries come with it."}),
@@ -2237,6 +2296,7 @@ function reminderSummary(){const r=ensureReminder();
   const when=r.freq==="daily"?"Every day at "+fmtTime(r.time):r.freq==="weekly"?DAYS[r.day]+"s at "+fmtTime(r.time):"1st of each month at "+fmtTime(r.time);
   return r.push?when+", as a notification":"Not set up yet";}
 function maybeAskReminder(delay){
+  if(!APP_MODE) return;
   const r=ensureReminder(); if(r.asked) return;
   setTimeout(()=>{ if($("#layer").children.length) return; openReminderAsk(); },delay||2600);
 }
@@ -2412,12 +2472,12 @@ function openMenu(){
     el("div",{class:"menu-list"},
       el("button",{class:"list-btn",onclick:()=>{closeLayer();openHowItWorks();},html:ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>')+'<div><b>How it works</b><span>Manna, stones and Remember in one minute.</span></div>'}),
       el("p",{class:"menu-group",text:"Settings"}),
-      el("button",{class:"list-btn",onclick:()=>{closeLayer();openReminderSettings();},html:ico('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')+'<div><b>Reminders: '+(()=>{const r=ensureReminder();return r.push&&r.freq!=="open"?FREQ_LABEL[r.freq]:"Off";})()+'</b><span>'+reminderSummary()+'. Tap to change how often we check in.</span></div>'}),
+      el("button",{class:"list-btn",onclick:()=>{closeLayer();APP_MODE?openReminderSettings():openInstallGate("reminders");},html:ico('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')+'<div><b>Reminders: '+(()=>{const r=ensureReminder();return r.push&&r.freq!=="open"?FREQ_LABEL[r.freq]:"Off";})()+'</b><span>'+reminderSummary()+'. Tap to change how often we check in.</span></div>'}),
       appearanceRow(),
       el("p",{class:"menu-group",text:"Keep your entries safe"}),
       isInstalled()?null:el("button",{class:"list-btn",onclick:()=>{closeLayer();doInstall();},html:ico('<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/>')+'<div><b>Install the app</b><span>Keeps your entries safer, opens in one tap and works without internet.</span></div>'}),
       !APP_MODE?null:el("button",{class:"list-btn",onclick:()=>{closeLayer();openBackup();},html:ico('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>')+'<div><b>Backup and restore</b><span>Keep a copy of your entries, or bring them back on a new phone.</span></div>'}),
-      el("button",{class:"list-btn",onclick:()=>pinOn?openPinManage():openPinSetup(),html:ico('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')+'<div><b>PIN lock: '+(pinOn?"On":"Off")+'</b><span>'+(pinOn?"Change or turn off your PIN.":"Ask for a 4-digit PIN when Ever Faithful opens. Good for shared phones.")+'</span></div>'}),
+      el("button",{class:"list-btn",onclick:()=>APP_MODE?(pinOn?openPinManage():openPinSetup()):(closeLayer(),openInstallGate("pin")),html:ico('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')+'<div><b>PIN lock: '+(pinOn?"On":"Off")+'</b><span>'+(pinOn?"Change or turn off your PIN.":"Ask for a 4-digit PIN when Ever Faithful opens. Good for shared phones.")+'</span></div>'}),
       el("p",{class:"menu-group",text:"Look back"}),
       !APP_MODE?el("button",{class:"list-btn",onclick:()=>{closeLayer();openInstallGate("review");},html:ico('<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>')+'<div><b>Crossover review</b><span>Your year in review: everything He did. Install the app to see yours.</span></div>'+LOCK_PILL}):
       el("div",{class:"list-btn",style:"flex-direction:column;align-items:flex-start;gap:10px;cursor:default"},el("div",{style:"display:flex;gap:14px;align-items:center",html:ico('<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>')+'<div><b>Crossover review</b><span>Your year in review: everything He did. It also appears on your home screen from mid-December.</span></div>'}),yearBtns),
@@ -2454,6 +2514,8 @@ function pinScreen(host,{title,sub,onComplete,extra}){
 let keyHandler=null;
 function bindKeys(kp){if(keyHandler)document.removeEventListener("keydown",keyHandler);keyHandler=kp?kp.onKey:null;if(keyHandler)document.addEventListener("keydown",keyHandler);}
 function showLock(){
+  /* the PIN lock is part of the installed app; the web version is a preview */
+  if(!APP_MODE) return;
   const pin=getPin(); if(!pin) return;
   stopDictation();
   document.body.classList.add("locked");
@@ -2530,10 +2592,10 @@ function openWelcome(again){
     el("p",{class:"lead",text:"Remember what God has done."}),
     el("div",{class:"promise"},
       el("div",{html:ok+"<span><b>Only you can see what you write.</b> Everything is saved on this phone. We never see it. We only count how many people open Ever Faithful, never who they are or what they write. If you turn on notifications, we only know when to remind you. <a href=\"./privacy.html\">Read the privacy page</a></span>"}),
-      el("div",{html:ok+"<span><b>No account, no password.</b> Speak or type, then save. If others use your phone, you can add a PIN lock from the menu.</span>"}),
+      el("div",{html:ok+(APP_MODE?"<span><b>No account, no password.</b> Speak or type, then save. If others use your phone, you can add a PIN lock from the menu.</span>":"<span><b>No account, no password.</b> Have a look around. To save your own entries, install the app. It takes a few seconds.</span>")}),
       APP_MODE?el("div",{html:warn+"<span><b>Keep a backup.</b> Your entries live only on this phone. Now and then, open the menu and tap <b>Backup and restore</b>, then save the file somewhere safe, like WhatsApp &ldquo;Message yourself&rdquo; or Google Drive. It takes 30 seconds, and we'll remind you about once a month. <b class='keep-text'>Always back up before changing phones.</b> On a new phone, choose <b>Restore</b> and pick that file.</span>"}):el("div",{html:warn+"<span><b>Install it to keep your entries safe.</b> Your entries live only on this phone. Installed, Ever Faithful opens in one tap, works without internet and lets you keep a backup so you never lose them. We'll show you how.</span>"}),
       null),
-    el("button",{class:"btn primary block",text:again?"Got it":"Begin",onclick:()=>{try{localStorage.setItem(SEEN,"1");}catch(e){}closeLayer();if(!again&&!realEntries().length)openSetupIntro();}}),
+    el("button",{class:"btn primary block",text:again?"Got it":"Begin",onclick:()=>{try{localStorage.setItem(SEEN,"1");}catch(e){}closeLayer();if(!again&&!realEntries().length&&APP_MODE)openSetupIntro();}}),
     (again||!APP_MODE)?null:el("button",{class:"linkbtn",style:"align-self:center",text:"Moving from another phone? Restore your backup",onclick:()=>{try{localStorage.setItem(SEEN,"1");}catch(e){}closeLayer();render();openBackup();}}))));
 }
 function openSetupIntro(){
