@@ -1,5 +1,5 @@
 /* Ever Faithful offline support. Bump VERSION whenever the app files change. */
-const VERSION="ef-2026-11-14-3";
+const VERSION="ef-2026-11-15-1";
 const CORE=[
   "./","./index.html","./privacy.html","./manifest.webmanifest",
   "./icons/icon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/apple-touch-icon.png","./icons/favicon-32.png",
@@ -50,12 +50,13 @@ self.addEventListener("fetch",e=>{
   if(req.mode==="navigate"){
     /* pages: open at once from the saved copy (no white screen on slow data), refresh it quietly in the background.
        New versions still arrive: a changed sw.js installs and saves the new app files, ready for the next open. */
-    e.respondWith((async()=>{
-      const hit=await caches.match(req,{ignoreSearch:true});
-      const net=fetch(req).then(res=>{if(res.ok&&!url.search){const copy=res.clone();caches.open(VERSION).then(c=>c.put(req,copy));}return res;});
-      if(hit){e.waitUntil(net.catch(()=>{}));return hit;}
-      return net.catch(()=>caches.match("./index.html"));
-    })());
+    /* everything here is set up straight away (Safari is strict about this), and any problem falls back to the network */
+    const net=fetch(req).then(res=>{if(res.ok&&!res.redirected&&!url.search){const copy=res.clone();return caches.open(VERSION).then(c=>c.put(req,copy)).then(()=>res,()=>res);}return res;});
+    e.waitUntil(net.then(()=>{},()=>{}));
+    e.respondWith(caches.match(req,{ignoreSearch:true})
+      .then(hit=>(hit&&!hit.redirected)?hit:net)
+      .catch(()=>net)
+      .catch(()=>caches.match("./index.html").then(r=>r||Response.error())));
     return;
   }
   /* everything else: saved copy first, then the network */
