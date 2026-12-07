@@ -1301,6 +1301,7 @@ function openTagTidy(){
 
 /* ---------- record / edit ---------- */
 let rec=null, recActive=false, demoTimer=null;
+const IOS_DEVICE=/iphone|ipad|ipod/i.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function stopDictation(){
   recActive=false;
   if(rec){try{rec.onend=null;rec.stop();}catch(e){} rec=null;}
@@ -1360,20 +1361,38 @@ function openRecord(opts){
   micBtn.onclick=()=>{
     if(recActive){stopDictation();setLive(false);return;}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){micProblem("Voice typing isn't available in this browser. Tap the microphone on your keyboard to speak instead.");return;}
+    const KB_TIP=IOS_DEVICE?"tap inside the box, then tap the microphone on your keyboard":"tap the microphone on your keyboard";
+    if(!SR){micProblem("Voice typing isn't available here. To speak, "+KB_TIP+".");return;}
     try{
-      rec=new SR(); rec.lang=SPEECH_LANG; rec.continuous=true; rec.interimResults=true;
+      rec=new SR(); rec.lang=SPEECH_LANG; rec.interimResults=true;
+      /* iPhone (Safari) repeats words and stops early in continuous mode, and won't restart itself:
+         listen one stretch at a time there, and let the person tap again to keep going */
+      rec.continuous=!IOS_DEVICE;
       base=ta.value?ta.value.trim()+" ":"";
-      let finalText="";
-      rec.onresult=ev=>{let interim="";for(let j=ev.resultIndex;j<ev.results.length;j++){const r=ev.results[j];if(r.isFinal)finalText+=r[0].transcript.trim()+" ";else interim+=r[0].transcript;}ta.value=base+finalText+interim;pump();};
-      rec.onerror=ev=>{
-        if(ev.error==="not-allowed"||ev.error==="service-not-allowed") micProblem("Ever Faithful needs permission to use your microphone. Allow it in your browser settings, or tap the microphone on your keyboard.");
-        else if(ev.error==="audio-capture") micProblem("We couldn't find a microphone. Tap the microphone on your keyboard, or type instead.");
-        else if(ev.error==="network") micProblem("Voice typing needs an internet connection. Tap the microphone on your keyboard, or type instead.");
+      let heard=false;
+      rec.onresult=ev=>{
+        /* rebuild from every result in this stretch, never add up across events (avoids doubled words) */
+        let txt="";
+        for(let j=0;j<ev.results.length;j++){const t=String(ev.results[j][0].transcript||"").trim(); if(!t) continue;
+          if(IOS_DEVICE&&txt&&t.toLowerCase().startsWith(txt.trim().toLowerCase())) txt=t+" "; /* iPhone sometimes sends the whole text again */
+          else txt+=t+" ";}
+        if(txt.trim()) heard=true;
+        ta.value=(base+txt).replace(/\s+$/," ").replace(/ +/g," ");pump();
       };
-      rec.onend=()=>{ if(recActive){ base=ta.value?ta.value.trim()+" ":""; finalText=""; try{rec.start();}catch(e){setLive(false);} } };
+      rec.onerror=ev=>{
+        if(ev.error==="not-allowed"||ev.error==="service-not-allowed") micProblem(IOS_DEVICE?"Your iPhone didn't allow voice typing here. Check Settings, then General, then Keyboard, and turn on Enable Dictation. Or "+KB_TIP+".":"Ever Faithful needs permission to use your microphone. Allow it in your browser settings, or "+KB_TIP+".");
+        else if(ev.error==="audio-capture") micProblem("We couldn't find a microphone. To speak, "+KB_TIP+", or type instead.");
+        else if(ev.error==="network") micProblem("Voice typing needs an internet connection. To speak, "+KB_TIP+", or type instead.");
+        else if(ev.error==="no-speech"&&IOS_DEVICE){stopDictation();setLive(false);micNote.textContent="We didn't catch that. Tap the mic and speak again.";}
+      };
+      rec.onend=()=>{
+        if(!recActive) return;
+        if(IOS_DEVICE){ rec=null; setLive(false); ta.value=ta.value.trim(); pump(); if(heard) micNote.textContent="Got it. Tap the mic to keep speaking, or tap Save."; return; }
+        base=ta.value?ta.value.trim()+" ":""; try{rec.start();}catch(e){setLive(false);}
+      };
       rec.start(); setLive(true);
-    }catch(e){micProblem("Voice typing couldn't start. Tap the microphone on your keyboard to speak instead.");}
+      if(IOS_DEVICE) micNote.textContent="Listening. Pause when you're done, or tap to stop.";
+    }catch(e){micProblem("Voice typing couldn't start. To speak, "+KB_TIP+".");}
   };
 
   function finishSetup(){
@@ -2232,18 +2251,21 @@ function pushNeedsInstall(){return !!PUSH_API&&PUSH_API.indexOf("__")!==0&&isIOS
 function curTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";}catch(e){return "UTC";}}
 function b64uToBytes(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
 function bytesToB64u(buf){const b=new Uint8Array(buf);let s="";for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+/* every network step has a time limit, so a weak connection ends in a message, never an endless "One moment…" */
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),ms))]);}
 async function pushApi(path,body){
-  const res=await fetch(PUSH_API+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
+  const ctl=("AbortController" in window)?new AbortController():null; const t=setTimeout(()=>{try{ctl&&ctl.abort();}catch(_){}},15000);
+  let res; try{res=await withTimeout(fetch(PUSH_API+path,Object.assign(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{},ctl?{signal:ctl.signal}:{})),16000);}finally{clearTimeout(t);}
   const data=await res.json().catch(()=>({}));
   if(!res.ok) throw new Error(data.error||"server");
   return data;
 }
 async function pushSubscription(){
-  const reg=await navigator.serviceWorker.ready;
+  const reg=await withTimeout(navigator.serviceWorker.ready,10000);
   const {key}=await pushApi("/key");
   let sub=await reg.pushManager.getSubscription();
   if(sub){const cur=sub.options&&sub.options.applicationServerKey; if(cur&&bytesToB64u(cur)!==key){await sub.unsubscribe().catch(()=>{});sub=null;}}
-  if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(key)});
+  if(!sub) sub=await withTimeout(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(key)}),20000);
   return sub;
 }
 async function pushSave(r){
@@ -2267,7 +2289,7 @@ async function pushTurnOn(r){
   if(perm!=="granted"){try{perm=await Notification.requestPermission();}catch(e){perm="default";}}
   if(perm!=="granted"){toast(perm==="denied"?"Notifications were blocked. You can allow them in your phone's settings.":"Notifications weren't turned on. You can try again from the menu.");return false;}
   try{await pushSave(r);return true;}
-  catch(e){toast(navigator.onLine===false?"You're offline. Connect to the internet and try again.":"Couldn't turn on notifications just now. Try again in a minute.");return false;}
+  catch(e){toast(navigator.onLine===false?"You're offline. Connect to the internet and try again.":(e&&(e.message==="timeout"||e.name==="AbortError"))?"Your connection is slow right now. Please try again when you have a stronger signal.":"Couldn't turn on notifications just now. Try again in a minute.",5000);return false;}
 }
 function openPushBlocked(){
   openScrim(el("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":"Notifications are blocked"},
